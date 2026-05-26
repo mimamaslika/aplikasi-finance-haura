@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Finance Hauraa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ChartJS untuk Grafik Statistik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF untuk Cetak PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8f6fc;
+        }
+        .purple-gradient {
+            background: linear-gradient(135deg, #6d28d9 0%, #a855f7 100%);
+        }
+        .purple-glow {
+            box-shadow: 0 10px 25px -5px rgba(109, 40, 217, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+    <!-- 1. HALAMAN AKSES (LOGIN) -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-purple-50 p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 border border-purple-100 transition-all">
+            <div class="text-center mb-8">
+                <div class="inline-block p-4 bg-purple-100 rounded-2xl mb-4 text-purple-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-black text-purple-900 tracking-tight">Smart Finance Hauraa</h1>
+                <p class="text-gray-500 mt-1">Sistem Manajemen Keuangan Pribadi</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Username</label>
+                    <input type="text" id="username" required 
+                        class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-sm" 
+                        placeholder="Ketik username Anda (Contoh: Haura)">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" required 
+                        class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-sm" 
+                        placeholder="Ketik password Anda">
+                </div>
+                
+                <div class="bg-purple-50 p-3 rounded-xl border border-purple-100 text-xs text-purple-700 space-y-1">
+                    <p class="font-semibold">Informasi Hak Akses (Role):</p>
+                    <p>• Role/Akses: <strong>Haura (Pemilik)</strong></p>
+                    <p>• Fitur: Semua Menu, Catat Transaksi, Kelola Anggaran, & Laporan Keuangan.</p>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full purple-gradient text-white font-bold py-3.5 rounded-xl hover:opacity-90 transition-all shadow-lg purple-glow">
+                        Masuk Sebagai Pemilik
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER (Sembunyi sebelum login) -->
+    <div id="main-app" class="hidden pb-20 md:pb-0 md:pl-64">
+        
+        <!-- SIDEBAR (DESKTOP) -->
+        <aside class="fixed inset-y-0 left-0 w-64 purple-gradient text-white hidden md:flex flex-col p-6 shadow-2xl z-30">
+            <div class="mb-10">
+                <h2 class="text-2xl font-extrabold tracking-tight">Hauraa Finance</h2>
+                <div class="inline-block bg-purple-900/40 text-purple-200 text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 rounded-full mt-2">
+                    👑 Hak Akses: Haura
+                </div>
+            </div>
+            
+            <nav class="space-y-2 flex-1">
+                <button onclick="showSection('dashboard')" class="nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-white/10 transition-all font-medium" data-target="dashboard">
+                    <span class="mr-3 text-lg">📊</span> Dashboard
+                </button>
+                <button onclick="showSection('transactions')" class="nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-white/10 transition-all font-medium" data-target="transactions">
+                    <span class="mr-3 text-lg">💸</span> Catat Transaksi
+                </button>
+                <button onclick="showSection('budgeting')" class="nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-white/10 transition-all font-medium" data-target="budgeting">
+                    <span class="mr-3 text-lg">🎯</span> Anggaran / Budget
+                </button>
+                <button onclick="showSection('reports')" class="nav-btn w-full flex items-center px-4 py-3 rounded-xl hover:bg-white/10 transition-all font-medium" data-target="reports">
+                    <span class="mr-3 text-lg">📈</span> Laporan & Statistik
+                </button>
+            </nav>
+
+            <button onclick="logout()" class="flex items-center px-4 py-3 text-purple-200 hover:text-white transition-all font-semibold rounded-xl hover:bg-red-500/20 mt-auto">
+                <span class="mr-3">🚪</span> Keluar Sesi
+            </button>
+        </aside>
+
+        <!-- CONTAINER CONTENT UTAMA -->
+        <main class="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
+            
+            <!-- SECTION 1: DASHBOARD -->
+            <section id="dashboard" class="app-section space-y-6">
+                <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-3xl font-black text-gray-900 tracking-tight">Dashboard Keuangan</h1>
+                        <p class="text-gray-500">Selamat datang kembali, Haura. Berikut ringkasan dan analisis anggaran Anda.</p>
+                    </div>
+                </header>
+
+                <!-- Ringkasan Saldo (In & Out) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-purple-100 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-purple-600 uppercase tracking-widest">Sisa Saldo Bersih</span>
+                            <h3 id="total-balance" class="text-3xl font-black text-purple-900 mt-2">Rp 0</h3>
+                        </div>
+                        <div class="mt-4 text-xs text-gray-400">Akumulasi seluruh pemasukan dikurangi pengeluaran</div>
+                    </div>
+                    
+                    <div class="bg-emerald-50 p-6 rounded-3xl shadow-sm border border-emerald-100 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Total Pemasukan (In)</span>
+                            <h3 id="total-in" class="text-3xl font-black text-emerald-800 mt-2">Rp 0</h3>
+                        </div>
+                        <div class="mt-4 text-xs text-emerald-600 flex items-center gap-1">
+                            <span>▲</span> Dari gaji, bonus, dan pemasukan lainnya
+                        </div>
+                    </div>
+
+                    <div class="bg-rose-50 p-6 rounded-3xl shadow-sm border border-rose-100 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-rose-700 uppercase tracking-widest">Total Pengeluaran (Out)</span>
+                            <h3 id="total-out" class="text-3xl font-black text-rose-800 mt-2">Rp 0</h3>
+                        </div>
+                        <div class="mt-4 text-xs text-rose-600 flex items-center gap-1">
+                            <span>▼</span> Makanan, transport, cicilan, dll
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifikasi / Warning Peringatan Melebihi Limit Anggaran -->
+                <div id="global-warning-box" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-start gap-3">
+                    <span class="text-2xl">⚠️</span>
+                    <div>
+                        <h4 class="font-bold text-amber-900">Peringatan Anggaran Terlampaui!</h4>
+                        <p class="text-sm text-amber-700" id="global-warning-text">Beberapa kategori pengeluaran telah melampaui rencana anggaran bulanan Anda.</p>
+                    </div>
+                </div>
+
+                <!-- Sisa Anggaran Kategori Bulan Berjalan -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-purple-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-lg text-gray-900">Pemantauan Batas Pengeluaran</h3>
+                        <span class="text-xs text-purple-600 font-semibold bg-purple-50 px-2.5 py-1 rounded-md">Bulan Berjalan</span>
+                    </div>
+                    <div id="budget-progress-container" class="space-y-4">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Daftar Transaksi Terakhir -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-purple-100">
+                    <h3 class="font-bold text-lg text-gray-900 mb-4">5 Transaksi Terakhir</h3>
+                    <div id="dashboard-recent-tx" class="space-y-3">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: CATAT TRANSAKSI -->
+            <section id="transactions" class="app-section hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-black text-gray-900 tracking-tight">Catat Transaksi Baru</h2>
+                        <p class="text-gray-500">Pemasukan (Gaji, Bonus) & Pengeluaran (Makan, Transport, Cicilan, dll)</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-purple-100">
+                    <form id="transaction-form" class="space-y-5">
+                        <!-- Tipe Transaksi -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Jenis Transaksi</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="tx-type" value="in" checked class="hidden peer">
+                                    <div class="p-4 rounded-2xl border text-center font-bold text-gray-600 bg-white hover:bg-gray-50 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition-all flex items-center justify-center gap-2">
+                                        <span>💰</span> Pemasukan (In)
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="tx-type" value="out" class="hidden peer">
+                                    <div class="p-4 rounded-2xl border text-center font-bold text-gray-600 bg-white hover:bg-gray-50 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition-all flex items-center justify-center gap-2">
+                                        <span>🛍️</span> Pengeluaran (Out)
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Grid Form -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Kategori</label>
+                                <select id="tx-category" required 
+                                    class="w-full p-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-sm bg-white">
+                                    <!-- Diisi secara dinamis melalui JavaScript -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Nominal (Rupiah)</label>
+                                <input type="number" id="tx-amount" placeholder="Contoh: 50000" required min="100" 
+                                    class="w-full p-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Keterangan / Catatan Singkat</label>
+                            <input type="text" id="tx-note" placeholder="Contoh: Belanja bulanan Supermarket" required 
+                                class="w-full p-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Upload Bukti Transaksi (Opsional via Link Drive)</label>
+                            <input type="url" id="tx-link" placeholder="https://drive.google.com/drive/folders/..." 
+                                class="w-full p-3.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-sm">
+                            <p class="text-xs text-gray-400 mt-1">Salin link dokumen/gambar bukti transaksi Anda dari cloud storage.</p>
+                        </div>
+
+                        <div class="pt-4">
+                            <button type="submit" class="w-full purple-gradient text-white font-bold py-4 rounded-2xl shadow-lg hover:opacity-95 transition-all text-sm">
+                                Simpan Transaksi Ke Database
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SECTION 3: MANAJEMEN ANGGARAN (BUDGETING) -->
+            <section id="budgeting" class="app-section hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl font-black text-gray-900 tracking-tight">Manajemen Anggaran Bulanan</h2>
+                    <p class="text-gray-500">Atur batas limit maksimum pengeluaran untuk setiap kategori pengeluaran Anda.</p>
+                </div>
+
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-purple-100">
+                    <div class="mb-6 flex justify-between items-center pb-4 border-b border-gray-100">
+                        <span class="text-sm font-bold text-gray-500">Nama Kategori</span>
+                        <span class="text-sm font-bold text-gray-500">Limit Budget Bulanan (Rp)</span>
+                    </div>
+
+                    <div id="budget-settings-list" class="space-y-4">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-gray-100 flex justify-end">
+                        <button onclick="saveBudgetLimits()" class="w-full md:w-auto px-8 py-3.5 purple-gradient text-white font-bold rounded-2xl shadow-lg hover:opacity-95 transition-all">
+                            Simpan Perubahan Budget
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: LAPORAN & STATISTIK -->
+            <section id="reports" class="app-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-gray-900 tracking-tight">Laporan Keuangan & Statistik</h2>
+                        <p class="text-gray-500">Analisis visual dan cetak berkas laporan formal bulanan/tahunan.</p>
+                    </div>
+                    <button onclick="exportToPDF()" class="bg-purple-900 text-white px-5 py-3 rounded-2xl font-bold text-sm shadow-md hover:bg-purple-800 transition-all flex items-center justify-center gap-2">
+                        <span>📄</span> Cetak Laporan (PDF)
+                    </button>
+                </div>
+
+                <!-- Grafik Statistik -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-purple-100 lg:col-span-2">
+                        <h3 class="font-bold text-lg text-gray-900 mb-4">Pembagian Pengeluaran Per Kategori</h3>
+                        <div class="relative min-h-[300px] flex items-center justify-center">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-purple-100 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-lg text-gray-900 mb-4">Statistik Total</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-purple-50 rounded-2xl">
+                                    <p class="text-xs text-purple-700 font-semibold">Uang Masuk Bulan Ini</p>
+                                    <h4 id="report-total-in" class="text-xl font-bold text-purple-900 mt-1">Rp 0</h4>
+                                </div>
+                                <div class="p-4 bg-red-50 rounded-2xl">
+                                    <p class="text-xs text-red-700 font-semibold">Uang Keluar Bulan Ini</p>
+                                    <h4 id="report-total-out" class="text-xl font-bold text-red-900 mt-1">Rp 0</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-400 mt-4 leading-relaxed">
+                            Pastikan pengeluaran Anda tidak melebihi total pendapatan untuk menjaga stabilitas kas.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat Komplit -->
+                <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <h3 class="font-bold text-lg text-gray-900">Histori Lengkap Mutasi</h3>
+                        <div class="flex items-center gap-2">
+                            <select id="filter-type" onchange="renderFullReportTable()" class="px-3 py-2 text-xs border border-gray-200 rounded-lg outline-none">
+                                <option value="all">Semua Tipe</option>
+                                <option value="in">Hanya Pemasukan</option>
+                                <option value="out">Hanya Pengeluaran</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-purple-50 text-purple-800 font-semibold">
+                                <tr>
+                                    <th class="p-4 text-center">No</th>
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Kategori</th>
+                                    <th class="p-4">Keterangan</th>
+                                    <th class="p-4">Tipe</th>
+                                    <th class="p-4 text-right">Jumlah</th>
+                                    <th class="p-4 text-center">Bukti</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="full-report-table-body" class="divide-y divide-gray-100">
+                                <!-- Baris tabel diisi dari javascript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER / BOTTOM NAV (MOBILE) -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-purple-100 md:hidden flex justify-around p-3 z-40 shadow-[0_-5px_20px_rgba(109,40,217,0.05)]">
+            <button onclick="showSection('dashboard')" class="flex flex-col items-center text-purple-400 focus:text-purple-600 focus:outline-none">
+                <span class="text-xl">📊</span>
+                <span class="text-[10px] font-medium mt-1">Dashboard</span>
+            </button>
+            <button onclick="showSection('transactions')" class="flex flex-col items-center text-purple-400 focus:text-purple-600 focus:outline-none">
+                <span class="text-xl">💸</span>
+                <span class="text-[10px] font-medium mt-1">Catat</span>
+            </button>
+            <button onclick="showSection('budgeting')" class="flex flex-col items-center text-purple-400 focus:text-purple-600 focus:outline-none">
+                <span class="text-xl">🎯</span>
+                <span class="text-[10px] font-medium mt-1">Anggaran</span>
+            </button>
+            <button onclick="showSection('reports')" class="flex flex-col items-center text-purple-400 focus:text-purple-600 focus:outline-none">
+                <span class="text-xl">📈</span>
+                <span class="text-[10px] font-medium mt-1">Laporan</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] hidden transition-all duration-300">
+        <div class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3">
+            <span id="toast-icon" class="text-lg">💡</span>
+            <span id="toast-msg" class="text-sm font-semibold">Notifikasi berhasil muncul!</span>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIKA UTAMA -->
+    <script>
+        // --- 1. DATA & STATE (MENYIMPAN KE LOCALSTORAGE AGAR TIDAK HILANG SAAT RELOAD) ---
+        let transactions = JSON.parse(localStorage.getItem('smart_finance_tx')) || [
+            { id: 1, type: 'in', category: 'Gaji', amount: 8500000, note: 'Gaji Pokok Bulanan', date: '2026-05-01', link: '' },
+            { id: 2, type: 'in', category: 'Bonus', amount: 1500000, note: 'Bonus Project Selesai', date: '2026-05-10', link: '' },
+            { id: 3, type: 'out', category: 'Cicilan', amount: 2500000, note: 'Cicilan Rumah Tinggal', date: '2026-05-02', link: '' },
+            { id: 4, type: 'out', category: 'Makan', amount: 750000, note: 'Belanja Sayur & Makan Mingguan', date: '2026-05-05', link: '' },
+            { id: 5, type: 'out', category: 'Transport', amount: 300000, note: 'Pengisian Saldo MRT & Bensin', date: '2026-05-08', link: '' }
+        ];
+
+        let budgets = JSON.parse(localStorage.getItem('smart_finance_budgets')) || {
+            'Makan': 1500000,
+            'Transport': 600000,
+            'Cicilan': 3000000,
+            'Belanja': 2000000,
+            'Hiburan': 1000000,
+            'Kesehatan': 500000,
+            'Lainnya': 1000000
+        };
+
+        const categories = {
+            in: ['Gaji', 'Bonus', 'Investasi', 'Lainnya'],
+            out: ['Makan', 'Transport', 'Cicilan', 'Belanja', 'Hiburan', 'Kesehatan', 'Lainnya']
+        };
+
+        let chartInstance = null;
+
+        // --- 2. SISTEM AKSES LOGIN ---
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userVal = document.getElementById('username').value.trim();
+            const passVal = document.getElementById('password').value;
+
+            // Memenuhi spesifikasi: Role Haura (Pemilik)
+            if (userVal.toLowerCase() === 'haura' && passVal !== '') {
+                // Tampilkan menu utama
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                showToast('Selamat Datang Haura (Pemilik)! Akses penuh diaktifkan.', '🔑');
+                
+                // Mulai Inisialisasi Aplikasi
+                initApp();
+            } else {
+                showToast('Login gagal! Username harus "Haura" & Password wajib diisi.', '❌');
+            }
+        });
+
+        function logout() {
+            if(confirm('Apakah Anda ingin keluar dari akun?')) {
+                location.reload();
+            }
+        }
+
+        // --- 3. RUNTIME & INISIALISASI ---
+        function initApp() {
+            setupFormCategories();
+            renderDashboard();
+            renderBudgetSettingsList();
+            showSection('dashboard');
+        }
+
+        // --- 4. NAVIGASI ANTAR MENU ---
+        function showSection(sectionId) {
+            document.querySelectorAll('.app-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            // Set state tombol sidebar aktif
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.dataset.target === sectionId) {
+                    btn.classList.add('bg-white/20', 'shadow-md');
+                } else {
+                    btn.classList.remove('bg-white/20', 'shadow-md');
+                }
+            });
+
+            // Jalankan render khusus jika masuk ke menu laporan
+            if (sectionId === 'reports') {
+                renderFullReportTable();
+                renderReportsOverview();
+                updateDoughnutChart();
+            } else if (sectionId === 'dashboard') {
+                renderDashboard();
+            }
+        }
+
+        // Format Angka ke Rupiah (Rupiah Currency IDR)
+        function formatIDR(value) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+
+        // Menampilkan Notifikasi Melayang (Toast)
+        function showToast(message, icon = '💡') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = message;
+            document.getElementById('toast-icon').innerText = icon;
+            
+            toast.classList.remove('hidden');
+            toast.style.opacity = '1';
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 3500);
+        }
+
+        // --- 5. LOGIKA FORM TRANSAKSI ---
+        function setupFormCategories() {
+            const selectEl = document.getElementById('tx-category');
+            const typeRadios = document.getElementsByName('tx-type');
+
+            const populateOptions = () => {
+                const currentType = Array.from(typeRadios).find(r => r.checked).value;
+                selectEl.innerHTML = categories[currentType].map(cat => 
+                    `<option value="${cat}">${cat}</option>`
+                ).join('');
+            };
+
+            typeRadios.forEach(radio => radio.addEventListener('change', populateOptions));
+            populateOptions(); // Panggil pertama kali
+        }
+
+        document.getElementById('transaction-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const type = document.querySelector('input[name="tx-type"]:checked').value;
+            const category = document.getElementById('tx-category').value;
+            const amount = parseInt(document.getElementById('tx-amount').value);
+            const note = document.getElementById('tx-note').value;
+            const link = document.getElementById('tx-link').value;
+
+            const newTransaction = {
+                id: Date.now(),
+                type: type,
+                category: category,
+                amount: amount,
+                note: note,
+                link: link,
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            // Simpan Data
+            transactions.push(newTransaction);
+            localStorage.setItem('smart_finance_tx', JSON.stringify(transactions));
+
+            // Periksa apakah melebihi budget jika tipe pengeluaran
+            if (type === 'out') {
+                const limit = budgets[category] || 0;
+                const totalSpentOnCat = transactions
+                    .filter(t => t.type === 'out' && t.category === category)
+                    .reduce((sum, t) => sum + t.amount, 0);
+
+                if (totalSpentOnCat > limit) {
+                    showToast(`⚠️ Pengeluaran untuk "${category}" melebihi limit! (${formatIDR(totalSpentOnCat)} > Limit: ${formatIDR(limit)})`, '⚠️');
+                } else {
+                    showToast('Transaksi Berhasil Disimpan!', '✅');
+                }
+            } else {
+                showToast('Pemasukan Berhasil Ditambahkan!', '✅');
+            }
+
+            // Reset Form & Update Tampilan
+            this.reset();
+            setupFormCategories();
+            renderDashboard();
+        });
+
+        // Hapus Transaksi (Fitur Edit/Hapus Milik Pemilik Haura)
+        function deleteTransaction(id) {
+            if(confirm('Apakah Anda yakin ingin menghapus transaksi ini?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                localStorage.setItem('smart_finance_tx', JSON.stringify(transactions));
+                showToast('Transaksi berhasil dihapus', '🗑️');
+                renderFullReportTable();
+                renderReportsOverview();
+                updateDoughnutChart();
+                renderDashboard();
+            }
+        }
+
+        // --- 6. LOGIKA ANGGARAN (BUDGETING) ---
+        function renderBudgetSettingsList() {
+            const container = document.getElementById('budget-settings-list');
+            container.innerHTML = categories.out.map(cat => `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 justify-between p-3 bg-purple-50/50 rounded-2xl border border-purple-100">
+                    <span class="font-bold text-purple-950 text-sm flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-purple-500"></span> ${cat}
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-gray-400">Rp</span>
+                        <input type="number" data-category="${cat}" value="${budgets[cat] || 0}" 
+                            class="budget-limit-input p-2 w-36 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-right font-semibold text-sm">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveBudgetLimits() {
+            const inputs = document.querySelectorAll('.budget-limit-input');
+            inputs.forEach(input => {
+                const cat = input.dataset.category;
+                const value = parseInt(input.value) || 0;
+                budgets[cat] = value;
+            });
+
+            localStorage.setItem('smart_finance_budgets', JSON.stringify(budgets));
+            showToast('Semua batas anggaran berhasil diperbarui!', '🎯');
+            renderDashboard();
+        }
+
+        // --- 7. TAMPILAN DASHBOARD ---
+        function renderDashboard() {
+            const totalIn = transactions.filter(t => t.type === 'in').reduce((sum, t) => sum + t.amount, 0);
+            const totalOut = transactions.filter(t => t.type === 'out').reduce((sum, t) => sum + t.amount, 0);
+            const balance = totalIn - totalOut;
+
+            // Render stats ke UI dashboard
+            document.getElementById('total-balance').innerText = formatIDR(balance);
+            document.getElementById('total-in').innerText = formatIDR(totalIn);
+            document.getElementById('total-out').innerText = formatIDR(totalOut);
+
+            // Periksa sisa limit & bangun progress sisa anggaran kategori
+            const progressContainer = document.getElementById('budget-progress-container');
+            progressContainer.innerHTML = '';
+            
+            let overLimitCategories = [];
+
+            categories.out.forEach(cat => {
+                const limit = budgets[cat] || 0;
+                const totalSpent = transactions
+                    .filter(t => t.type === 'out' && t.category === cat)
+                    .reduce((sum, t) => sum + t.amount, 0);
+
+                const sisaBudget = limit - totalSpent;
+                const percentUsed = limit > 0 ? (totalSpent / limit) * 100 : 0;
+                const isOver = totalSpent > limit;
+
+                if (isOver) overLimitCategories.push(cat);
+
+                progressContainer.innerHTML += `
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs mb-1.5 gap-1">
+                            <span class="font-bold text-gray-700">${cat}</span>
+                            <div class="space-x-2">
+                                <span class="text-gray-400">Pemakaian: ${formatIDR(totalSpent)} / ${formatIDR(limit)}</span>
+                                <span class="font-bold ${isOver ? 'text-red-500' : 'text-purple-600'}">
+                                    (${percentUsed.toFixed(0)}% terpakai)
+                                </span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-100 h-3.5 rounded-full overflow-hidden flex">
+                            <div class="h-full rounded-full transition-all duration-500 ${isOver ? 'bg-red-500' : 'bg-purple-600'}" 
+                                style="width: ${Math.min(percentUsed, 100)}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Set Warning Box global jika ada kategori yang over limit
+            const warningBox = document.getElementById('global-warning-box');
+            if (overLimitCategories.length > 0) {
+                warningBox.classList.remove('hidden');
+                document.getElementById('global-warning-text').innerText = 
+                    `Kategori pengeluaran [${overLimitCategories.join(', ')}] telah melampaui batas anggaran bulanan yang ditentukan!`;
+            } else {
+                warningBox.classList.add('hidden');
+            }
+
+            // Render 5 transaksi terakhir di dashboard
+            const recentContainer = document.getElementById('dashboard-recent-tx');
+            const recentTx = transactions.slice(-5).reverse();
+
+            if (recentTx.length === 0) {
+                recentContainer.innerHTML = `<p class="text-center text-gray-400 py-6 text-sm italic">Belum ada transaksi terekam.</p>`;
+            } else {
+                recentContainer.innerHTML = recentTx.map(t => `
+                    <div class="flex items-center justify-between p-3.5 hover:bg-purple-50/50 rounded-2xl transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg
+                                ${t.type === 'in' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${t.type === 'in' ? '↙' : '↗'}
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm text-gray-900">${t.note}</p>
+                                <p class="text-xs text-gray-400">${t.category} • ${t.date}</p>
+                            </div>
+                        </div>
+                        <p class="font-extrabold text-sm ${t.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${t.type === 'in' ? '+' : '-'}${formatIDR(t.amount)}
+                        </p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- 8. LOGIKA LAPORAN & STATISTIK ---
+        function renderReportsOverview() {
+            const totalIn = transactions.filter(t => t.type === 'in').reduce((sum, t) => sum + t.amount, 0);
+            const totalOut = transactions.filter(t => t.type === 'out').reduce((sum, t) => sum + t.amount, 0);
+
+            document.getElementById('report-total-in').innerText = formatIDR(totalIn);
+            document.getElementById('report-total-out').innerText = formatIDR(totalOut);
+        }
+
+        function renderFullReportTable() {
+            const tbody = document.getElementById('full-report-table-body');
+            const filterType = document.getElementById('filter-type').value;
+
+            let filteredList = transactions;
+            if (filterType !== 'all') {
+                filteredList = transactions.filter(t => t.type === filterType);
+            }
+
+            const sortedList = filteredList.slice().reverse();
+
+            if (sortedList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-gray-400 italic">Tidak ada transaksi yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sortedList.map((t, index) => `
+                <tr class="hover:bg-purple-50/40 transition-colors">
+                    <td class="p-4 text-center font-medium text-gray-400">${index + 1}</td>
+                    <td class="p-4 font-semibold text-gray-600 text-xs">${t.date}</td>
+                    <td class="p-4"><span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-purple-100 text-purple-800">${t.category}</span></td>
+                    <td class="p-4 text-gray-700 font-medium">${t.note}</td>
+                    <td class="p-4">
+                        <span class="text-xs font-bold ${t.type === 'in' ? 'text-emerald-700' : 'text-rose-700'}">
+                            ${t.type === 'in' ? 'MASUK (IN)' : 'KELUAR (OUT)'}
+                        </span>
+                    </td>
+                    <td class="p-4 text-right font-extrabold ${t.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${formatIDR(t.amount)}
+                    </td>
+                    <td class="p-4 text-center">
+                        ${t.link ? `<a href="${t.link}" target="_blank" class="text-xs font-bold text-blue-500 hover:underline">Link Drive</a>` : '<span class="text-gray-300">-</span>'}
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick="deleteTransaction(${t.id})" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 hover:bg-rose-50 rounded-md transition-all">
+                            Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDoughnutChart() {
+            const outData = transactions.filter(t => t.type === 'out');
+            
+            // Kelompokkan total pengeluaran per kategori
+            const catTotals = {};
+            categories.out.forEach(cat => {
+                catTotals[cat] = 0;
+            });
+
+            outData.forEach(t => {
+                if (catTotals[t.category] !== undefined) {
+                    catTotals[t.category] += t.amount;
+                } else {
+                    catTotals['Lainnya'] = (catTotals['Lainnya'] || 0) + t.amount;
+                }
+            });
+
+            const labels = Object.keys(catTotals).filter(key => catTotals[key] > 0);
+            const dataValues = labels.map(key => catTotals[key]);
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            if (labels.length === 0) {
+                // Gambar chart kosong jika tidak ada data pengeluaran
+                chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Belum Ada Pengeluaran'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e2e8f0']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+                return;
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: [
+                            '#6d28d9', // Makan
+                            '#8b5cf6', // Transport
+                            '#a855f7', // Cicilan
+                            '#c084fc', // Belanja
+                            '#e879f9', // Hiburan
+                            '#f472b6', // Kesehatan
+                            '#cbd5e1'  // Lainnya
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Plus Jakarta Sans', weight: 'bold' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 9. EKSPOR LAPORAN FORMAL KE PDF ---
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Header Judul Formal
+            doc.setFont('Helvetica', 'bold');
+            doc.setFontSize(20);
+            doc.setTextColor(109, 40, 217); // Warna Ungu Haura
+            doc.text("SMART FINANCE HAURAA", 14, 20);
+            
+            doc.setFontSize(11);
+            doc.setFont('Helvetica', 'normal');
+            doc.setTextColor(100);
+            doc.text("Laporan Resmi Arus Kas & Analisis Anggaran Mandiri", 14, 26);
+            doc.text(`Dicetak Pada: ${new Date().toLocaleString('id-ID')}`, 14, 31);
+            doc.line(14, 34, 196, 34); // Garis horizontal pemisah
+
+            // Hitung ringkasan total uang masuk & keluar
+            const totalIn = transactions.filter(t => t.type === 'in').reduce((sum, t) => sum + t.amount, 0);
+            const totalOut = transactions.filter(t => t.type === 'out').reduce((sum, t) => sum + t.amount, 0);
+            const cleanBalance = totalIn - totalOut;
+
+            doc.setFontSize(12);
+            doc.setFont('Helvetica', 'bold');
+            doc.setTextColor(50);
+            doc.text("RINGKASAN REKAPITULASI BULANAN:", 14, 43);
+
+            doc.setFontSize(10);
+            doc.setFont('Helvetica', 'normal');
+            doc.text(`• Total Dana Masuk (In)    : ${formatIDR(totalIn)}`, 14, 50);
+            doc.text(`• Total Pengeluaran (Out)  : ${formatIDR(totalOut)}`, 14, 55);
+            doc.text(`• Sisa Saldo Bersih       : ${formatIDR(cleanBalance)}`, 14, 60);
+
+            // Tambahkan Tabel Transaksi Lengkap
+            const tableRows = transactions.map((t, i) => [
+                i + 1,
+                t.date,
+                t.category,
+                t.note,
+                t.type === 'in' ? 'Masuk' : 'Keluar',
+                formatIDR(t.amount)
+            ]);
+
+            doc.autoTable({
+                startY: 68,
+                head: [['No', 'Tanggal', 'Kategori', 'Keterangan', 'Jenis', 'Nominal']],
+                body: tableRows,
+                headStyles: { fillColor: [109, 40, 217], fontStyle: 'bold' },
+                theme: 'striped',
+                margin: { left: 14, right: 14 }
+            });
+
+            // Tanda tangan pemilik di bagian bawah dokumen
+            const finalY = doc.lastAutoTable.finalY + 15;
+            doc.setFontSize(10);
+            doc.text("Mengetahui,", 140, finalY);
+            doc.setFont('Helvetica', 'bold');
+            doc.text("Haura (Pemilik Akses)", 140, finalY + 22);
+
+            doc.save('Laporan_Keuangan_Hauraa.pdf');
+            showToast('Laporan berhasil dicetak ke PDF!', '📄');
+        }
+
+    </script>
+</body>
+</html>
